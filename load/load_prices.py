@@ -4,7 +4,7 @@ import glob
 import os
 
 DB_CONFIG = {
-    "host": "localhost",
+    "host": os.environ.get("DB_HOST", "localhost"),
     "port": 5432,
     "dbname": "finpulse_warehouse",
     "user": "finpulse",
