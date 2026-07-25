@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: finpulse_postgres
+    environment:
+      POSTGRES_USER: finpulse
+      POSTGRES_PASSWORD: finpulse123
+      POSTGRES_DB: finpulse_warehouse
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  airflow:
+    image: apache/airflow:2.9.3
+    container_name: finpulse_airflow
+    depends_on:
+      - postgres
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://finpulse:finpulse123@postgres/finpulse_warehouse
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      DB_HOST: postgres
+      _PIP_ADDITIONAL_REQUIREMENTS: yfinance pandas psycopg2-binary
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./data:/opt/airflow/data
+      - ./extract:/opt/airflow/extract
+      - ./load:/opt/airflow/load
+      - ./sql:/opt/airflow/sql
+    ports:
+      - "8080:8080"
+    command: airflow standalone
+
+volumes:
+  pgdata:
